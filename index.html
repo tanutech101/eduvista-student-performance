@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduVista - Student Prediction Performance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        
+        .space-bg {
+            background: linear-gradient(135deg, #0a1128 0%, #1e3a5f 50%, #0a1128 100%);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .chakra-rotate {
+            animation: rotate 20s linear infinite;
+        }
+        
+        .pulse-glow {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        
+        .golden-gradient {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+        }
+        
+        .navy-gradient {
+            background: linear-gradient(135deg, #0a1128 0%, #1e3a5f 100%);
+        }
+        
+        .btn-golden {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #0a1128;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-golden:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.4);
+        }
+        
+        .btn-outline-golden {
+            border: 2px solid #FFD700;
+            color: #FFD700;
+            background: transparent;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-golden:hover {
+            background: rgba(255, 215, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 1s ease-in-out;
+        }
+        
+        input, textarea, select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #FFD700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+        }
+        
+        input::placeholder, textarea::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .word-counter {
+            font-size: 0.875rem;
+            color: #FFD700;
+        }
+        
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .space-bg, .stars {
+                display: none !important;
+            }
+            body {
+                background: white;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="space-bg"></div>
+    <div class="stars" id="stars"></div>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Generate stars
+        const generateStars = () => {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 200; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.width = Math.random() * 3 + 'px';
+                star.style.height = star.style.width;
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        };
+
+        // Chakra SVG Component
+        const ChakraSVG = () => (
+            <svg className="chakra-rotate w-32 h-32 md:w-48 md:h-48" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style={{stopColor: '#FFD700', stopOpacity: 1}} />
+                        <stop offset="100%" style={{stopColor: '#FFA500', stopOpacity: 1}} />
+                    </linearGradient>
+                </defs>
+                <circle cx="100" cy="100" r="90" fill="none" stroke="url(#goldGradient)" strokeWidth="2" opacity="0.3"/>
+                <circle cx="100" cy="100" r="70" fill="none" stroke="url(#goldGradient)" strokeWidth="2" opacity="0.5"/>
+                <circle cx="100" cy="100" r="50" fill="none" stroke="url(#goldGradient)" strokeWidth="3" opacity="0.7"/>
+                <path d="M 100 10 L 110 90 L 190 100 L 110 110 L 100 190 L 90 110 L 10 100 L 90 90 Z" 
+                      fill="url(#goldGradient)" opacity="0.8"/>
+                <circle cx="100" cy="100" r="15" fill="url(#goldGradient)"/>
+                {[0, 45, 90, 135, 180, 225, 270, 315].map((angle, i) => {
+                    const rad = (angle * Math.PI) / 180;
+                    const x = 100 + 60 * Math.cos(rad);
+                    const y = 100 + 60 * Math.sin(rad);
+                    return <circle key={i} cx={x} cy={y} r="5" fill="url(#goldGradient)" opacity="0.9"/>;
+                })}
+            </svg>
+        );
+
+        // Landing Component
+        const Landing = ({ onStartGuest, onSignIn }) => (
+            <div className="min-h-screen flex items-center justify-center p-4 fade-in">
+                <div className="glass-card rounded-3xl p-8 md:p-12 max-w-2xl w-full text-center">
+                    <div className="flex justify-center mb-6 pulse-glow">
+                        <ChakraSVG />
+                    </div>
+                    <h1 className="text-4xl md:text-6xl font-bold text-white mb-4">
+                        Welcome to <span className="text-yellow-400">EduVista</span>
+                    </h1>
+                    <p className="text-xl text-gray-300 mb-8">
+                        Unlock your academic potential through intelligent analysis
+                    </p>
+                    <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                        <button 
+                            onClick={onSignIn}
+                            className="btn-golden px-8 py-4 rounded-full text-lg"
+                        >
+                            Sign In
+                        </button>
+                        <button 
+                            onClick={onStartGuest}
+                            className="btn-outline-golden px-8 py-4 rounded-full text-lg"
+                        >
+                            Start as Guest
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+
+        // Login Component
+        const Login = ({ onLogin, onBack, onSignUp }) => {
+            const [userid, setUserid] = useState('');
+            const [password, setPassword] = useState('');
+            const [error, setError] = useState('');
+            const [isSignUp, setIsSignUp] = useState(false);
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                setError('');
+                
+                if (!userid || !password) {
+                    setError('Please fill in all fields');
+                    return;
+                }
+
+                if (isSignUp) {
+                    // Simulate signup
+                    const users = JSON.parse(localStorage.getItem('users') || '{}');
+                    if (users[userid]) {
+                        setError('User ID already exists');
+                        return;
+                    }
+                    users[userid] = { password, createdAt: new Date().toISOString() };
+                    localStorage.setItem('users', JSON.stringify(users));
+                    onLogin(userid);
+                } else {
+                    // Simulate login
+                    const users = JSON.parse(localStorage.getItem('users') || '{}');
+                    if (!users[userid] || users[userid].password !== password) {
+                        setError('Invalid userid or password');
+                        return;
+                    }
+                    onLogin(userid);
+                }
+            };
+
+            return (
+                <div className="min-h-screen flex items-center justify-center p-4 fade-in">
+                    <div className="glass-card rounded-3xl p-8 md:p-12 max-w-md w-full">
+                        <div className="flex justify-center mb-6">
+                            <ChakraSVG />
+                        </div>
+                        <h2 className="text-3xl font-bold text-white text-center mb-6">
+                            {isSignUp ? 'Create Account' : 'Sign In'}
+                        </h2>
+                        {error && (
+                            <div className="bg-red-500 bg-opacity-20 border border-red-500 text-red-200 px-4 py-3 rounded-lg mb-4">
+                                {error}
+                            </div>
+                        )}
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            <div>
+                                <label className="block text-gray-300 mb-2">User ID</label>
+                                <input
+                                    type="text"
+                                    value={userid}
+                                    onChange={(e) => setUserid(e.target.value)}
+                                    className="w-full px-4 py-3 rounded-lg"
+                                    placeholder="Enter your user ID"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-gray-300 mb-2">Password</label>
+                                <input
+                                    type="password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    className="w-full px-4 py-3 rounded-lg"
+                                    placeholder="Enter your password"
+                                />
+                            </div>
+                            <button type="submit" className="btn-golden w-full py-3 rounded-lg text-lg">
+                                {isSignUp ? 'Sign Up' : 'Sign In'}
+                            </button>
+                        </form>
+                        <div className="mt-4 text-center">
+                            <button 
+                                onClick={() => setIsSignUp(!isSignUp)}
+                                className="text-yellow-400 hover:text-yellow-300"
+                            >
+                                {isSignUp ? 'Already have an account? Sign In' : "Don't have an account? Sign Up"}
+                            </button>
+                        </div>
+                        <div className="mt-4 text-center">
+                            <button onClick={onBack} className="text-gray-400 hover:text-gray-300">
+                                ← Back to Welcome
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Dashboard Component
+        const Dashboard = ({ user, onNavigate, onLogout }) => (
+            <div className="min-h-screen p-4 fade-in">
+                <nav className="glass-card rounded-2xl p-4 mb-8 no-print">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                            <div className="w-12 h-12">
+                                <ChakraSVG />
+                            </div>
+                            <span className="text-yellow-400 font-bold text-xl">EduVista</span>
+                        </div>
+                        <div className="flex flex-wrap gap-4">
+                            <button onClick={() => onNavigate('home')} className="text-white hover:text-yellow-400 transition">HOME</button>
+                            <button onClick={() => onNavigate('about')} className="text-white hover:text-yellow-400 transition">ABOUT US</button>
+                            <button onClick={() => onNavigate('input')} className="text-white hover:text-yellow-400 transition">PERFORMANCE INPUT</button>
+                            {user && (
+                                <button onClick={onLogout} className="text-red-400 hover:text-red-300 transition">LOGOUT</button>
+                            )}
+                        </div>
+                    </div>
+                </nav>
+                
+                <div className="max-w-6xl mx-auto">
+                    <div className="text-center mb-12 slide-in">
+                        <h1 className="text-4xl md:text-6xl font-bold text-white mb-4">
+                            EduVista: <span className="text-yellow-400">Student Prediction Performance</span>
+                        </h1>
+                        <p className="text-xl text-gray-300">
+                            Unlock your academic potential through intelligent analysis
+                        </p>
+                        {user && (
+                            <p className="text-yellow-400 mt-4">Welcome back, {user}! 👋</p>
+                        )}
+                    </div>
+                    
+                    <div className="grid md:grid-cols-3 gap-6">
+                        <div className="glass-card rounded-2xl p-6 hover:scale-105 transition cursor-pointer" onClick={() => onNavigate('input')}>
+                            <div className="text-yellow-400 text-4xl mb-4">📊</div>
+                            <h3 className="text-xl font-bold text-white mb-2">Performance Analysis</h3>
+                            <p className="text-gray-300">Enter your academic data for intelligent predictions</p>
+                        </div>
+                        
+                        <div className="glass-card rounded-2xl p-6 hover:scale-105 transition cursor-pointer" onClick={() => onNavigate('about')}>
+                            <div className="text-yellow-400 text-4xl mb-4">🎓</div>
+                            <h3 className="text-xl font-bold text-white mb-2">About Our AI</h3>
+                            <p className="text-gray-300">Learn how we predict your academic success</p>
+                        </div>
+                        
+                        <div className="glass-card rounded-2xl p-6 hover:scale-105 transition">
+                            <div className="text-yellow-400 text-4xl mb-4">📈</div>
+                            <h3 className="text-xl font-bold text-white mb-2">Track Progress</h3>
+                            <p className="text-gray-300">Monitor your improvement over time</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        // About Component
+        const About = ({ onBack }) => (
+            <div className="min-h-screen p-4 fade-in">
+                <div className="max-w-4xl mx-auto">
+                    <button onClick={onBack} className="btn-outline-golden px-6 py-2 rounded-full mb-6 no-print">
+                        ← Back
+                    </button>
+                    <div className="glass-card rounded-3xl p-8 md:p-12">
+                        <div className="flex justify-center mb-6">
+                            <ChakraSVG />
+                        </div>
+                        <h2 className="text-4xl font-bold text-white text-center mb-8">About <span className="text-yellow-400">EduVista</span></h2>
+                        <div className="text-gray-300 text-lg leading-relaxed space-y-4">
+                            <p>
+                                EduVista leverages advanced artificial intelligence and machine learning algorithms to predict student academic performance with remarkable accuracy. Our intelligent system analyzes multiple dimensions of your academic journey including attendance patterns, test scores, assignment completion rates, extracurricular involvement, and logical reasoning capabilities.
+                            </p>
+                            <p>
+                                By processing this comprehensive data through our proprietary weighted prediction model, we provide personalized insights into your academic strengths and areas for improvement. Our AI doesn't just predict outcomes—it empowers you with actionable recommendations tailored to your unique learning profile, helping you excel in your educational pursuits and reach your full potential.
+                            </p>
+                            <p className="text-yellow-400 font-semibold">
+                                Join thousands of students who have transformed their academic performance with EduVista's intelligent guidance system.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        // Performance Form Component
+        const PerformanceForm = ({ user, onSubmit, onBack }) => {
+            const [formData, setFormData] = useState({
+                attendance_percent: '',
+                test_scores: [{ subject: '', score_percent: '' }],
+                assignments_on_time_percent: '',
+                events_description: '',
+                logical_answers: Array(10).fill('')
+            });
+            const [wordCount, setWordCount] = useState(0);
+            const [errors, setErrors] = useState({});
+
+            const logicalQuestions = [
+                "Describe a time when you had to solve a difficult problem.",
+                "How do you prioritize tasks with conflicting deadlines?",
+                "If you have incomplete data for a decision, what do you do?",
+                "How do you handle constructive criticism?",
+                "Give an example when teamwork improved an outcome.",
+                "Explain a strategy you use to learn new topics quickly.",
+                "What steps do you take to ensure work accuracy under pressure?",
+                "Describe how you break a complex task into smaller pieces.",
+                "How would you handle a missed deadline due to unexpected events?",
+                "Explain how you track your progress on long-term goals."
+            ];
+
+            const handleChange = (field, value) => {
+                setFormData(prev => ({ ...prev, [field]: value }));
+                if (field === 'events_description') {
+                    setWordCount(value.trim().split(/\s+/).filter(w => w).length);
+                }
+            };
+
+            const addTestScore = () => {
+                setFormData(prev => ({
+                    ...prev,
+                    test_scores: [...prev.test_scores, { subject: '', score_percent: '' }]
+                }));
+            };
+
+            const removeTestScore = (index) => {
+                setFormData(prev => ({
+                    ...prev,
+                    test_scores: prev.test_scores.filter((_, i) => i !== index)
+                }));
+            };
+
+            const updateTestScore = (index, field, value) => {
+                setFormData(prev => ({
+                    ...prev,
+                    test_scores: prev.test_scores.map((score, i) => 
+                        i === index ? { ...score, [field]: value } : score
+                    )
+                }));
+            };
+
+            const updateLogicalAnswer = (index, value) => {
+                setFormData(prev => ({
+                    ...prev,
+                    logical_answers: prev.logical_answers.map((ans, i) => i === index ? value : ans)
+                }));
+            };
+
+            const validate = () => {
+                const newErrors = {};
+                
+                if (!formData.attendance_percent || formData.attendance_percent < 0 || formData.attendance_percent > 100) {
+                    newErrors.attendance = 'Attendance must be between 0 and 100';
+                }
+                
+                if (!formData.assignments_on_time_percent || formData.assignments_on_time_percent < 0 || formData.assignments_on_time_percent > 100) {
+                    newErrors.assignments = 'Assignment percentage must be between 0 and 100';
+                }
+                
+                if (wordCount < 50 || wordCount > 200) {
+                    newErrors.events = 'Events description must be between 50 and 200 words';
+                }
+                
+                formData.test_scores.forEach((score, i) => {
+                    if (!score.subject || !score.score_percent) {
+                        newErrors[`test_${i}`] = 'Please fill in both subject and score';
+                    }
+                    if (score.score_percent < 0 || score.score_percent > 100) {
+                        newErrors[`test_${i}`] = 'Score must be between 0 and 100';
+                    }
+                });
+                
+                formData.logical_answers.forEach((ans, i) => {
+                    if (!ans.trim()) {
+                        newErrors[`logical_${i}`] = 'Please answer this question';
+                    }
+                });
+                
+                setErrors(newErrors);
+                return Object.keys(newErrors).length === 0;
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (validate()) {
+                    onSubmit(formData);
+                }
+            };
+
+            return (
+                <div className="min-h-screen p-4 fade-in">
+                    <div className="max-w-4xl mx-auto">
+                        <button onClick={onBack} className="btn-outline-golden px-6 py-2 rounded-full mb-6 no-print">
+                            ← Back
+                        </button>
+                        
+                        <div className="glass-card rounded-3xl p-8 md:p-12">
+                            <h2 className="text-4xl font-bold text-white text-center mb-8">
+                                Performance <span className="text-yellow-400">Input</span>
+                            </h2>
+                            
+                            <form onSubmit={handleSubmit} className="space-y-8">
+                                {/* Attendance */}
+                                <div className="slide-in">
+                                    <label className="block text-white font-semibold mb-2">
+                                        📅 Attendance (Consistency) *
+                                    </label>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        max="100"
+                                        value={formData.attendance_percent}
+                                        onChange={(e) => handleChange('attendance_percent', e.target.value)}
+                                        className="w-full px-4 py-3 rounded-lg"
+                                        placeholder="Enter percentage (0-100)"
+                                    />
+                                    {errors.attendance && <p className="text-red-400 text-sm mt-1">{errors.attendance}</p>}
+                                </div>
+
+                                {/* Test Scores */}
+                                <div className="slide-in">
+                                    <label className="block text-white font-semibold mb-2">
+                                        📚 Test Scores (Knowledge) *
+                                    </label>
+                                    {formData.test_scores.map((score, index) => (
+                                        <div key={index} className="flex gap-2 mb-2">
+                                            <input
+                                                type="text"
+                                                value={score.subject}
+                                                onChange={(e) => updateTestScore(index, 'subject', e.target.value)}
+                                                className="flex-1 px-4 py-3 rounded-lg"
+                                                placeholder="Subject name"
+                                            />
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                max="100"
+                                                value={score.score_percent}
+                                                onChange={(e) => updateTestScore(index, 'score_percent', e.target.value)}
+                                                className="w-32 px-4 py-3 rounded-lg"
+                                                placeholder="Score %"
+                                            />
+                                            {formData.test_scores.length > 1 && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeTestScore(index)}
+                                                    className="btn-outline-golden px-4 py-3 rounded-lg"
+                                                >
+                                                    ✕
+                                                </button>
+                                            )}
+                                        </div>
+                                    ))}
+                                    <button
+                                        type="button"
+                                        onClick={addTestScore}
+                                        className="btn-golden px-4 py-2 rounded-lg mt-2"
+                                    >
+                                        + Add Subject
+                                    </button>
+                                </div>
+
+                                {/* Assignments */}
+                                <div className="slide-in">
+                                    <label className="block text-white font-semibold mb-2">
+                                        ✅ Assignments: % Submitted On Time *
+                                    </label>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        max="100"
+                                        value={formData.assignments_on_time_percent}
+                                        onChange={(e) => handleChange('assignments_on_time_percent', e.target.value)}
+                                        className="w-full px-4 py-3 rounded-lg"
+                                        placeholder="Enter percentage (0-100)"
+                                    />
+                                    {errors.assignments && <p className="text-red-400 text-sm mt-1">{errors.assignments}</p>}
+                                </div>
+
+                                {/* Events Description */}
+                                <div className="slide-in">
+                                    <label className="block text-white font-semibold mb-2">
+                                        🎯 Extracurricular Activities & Events *
+                                    </label>
+                                    <textarea
+                                        value={formData.events_description}
+                                        onChange={(e) => handleChange('events_description', e.target.value)}
+                                        className="w-full px-4 py-3 rounded-lg h-32"
+                                        placeholder="Describe your participation in events, clubs, sports, etc. (50-200 words)"
+                                    />
+                                    <div className="flex justify-between items-center mt-1">
+                                        <span className={`word-counter ${wordCount < 50 ? 'text-red-400' : wordCount > 200 ? 'text-red-400' : 'text-yellow-400'}`}>
+                                            {wordCount} / 50-200 words
+                                        </span>
+                                        {errors.events && <p className="text-red-400 text-sm">{errors.events}</p>}
+                                    </div>
+                                </div>
+
+                                {/* Logical Questions */}
+                                <div className="slide-in">
+                                    <h3 className="text-2xl font-bold text-white mb-4">
+                                        🧠 Logical Reasoning Questions *
+                                    </h3>
+                                    {logicalQuestions.map((question, index) => (
+                                        <div key={index} className="mb-6">
+                                            <label className="block text-gray-300 mb-2">
+                                                {index + 1}. {question}
+                                            </label>
+                                            <textarea
+                                                value={formData.logical_answers[index]}
+                                                onChange={(e) => updateLogicalAnswer(index, e.target.value)}
+                                                className="w-full px-4 py-3 rounded-lg h-24"
+                                                placeholder="Your answer..."
+                                            />
+                                            {errors[`logical_${index}`] && (
+                                                <p className="text-red-400 text-sm mt-1">{errors[`logical_${index}`]}</p>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <button type="submit" className="btn-golden w-full py-4 rounded-lg text-xl font-bold">
+                                    🚀 Generate Prediction
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Results Component
+        const Results = ({ user, data, onBack, onSignIn }) => {
+            const [showFeedback, setShowFeedback] = useState(false);
+            const [feedback, setFeedback] = useState('');
+            const [showSignInPrompt, setShowSignInPrompt] = useState(!user);
+            const resultRef = useRef(null);
+
+            // Calculate prediction
+            const calculatePrediction = () => {
+                const attendance = parseFloat(data.attendance_percent) || 0;
+                const avgTestScore = data.test_scores.reduce((sum, score) => 
+                    sum + (parseFloat(score.score_percent) || 0), 0) / data.test_scores.length;
+                const assignments = parseFloat(data.assignments_on_time_percent) || 0;
+                
+                // Simple sentiment analysis for events and logical answers
+                const positiveWords = ['excellent', 'great', 'good', 'successfully', 'achieved', 'improved', 'effective'];
+                const eventsScore = positiveWords.some(word => 
+                    data.events_description.toLowerCase().includes(word)) ? 80 : 60;
+                const logicalScore = data.logical_answers.filter(ans => ans.length > 50).length * 10;
+                
+                const predicted = (
+                    attendance * 0.30 +
+                    avgTestScore * 0.40 +
+                    assignments * 0.15 +
+                    eventsScore * 0.08 +
+                    logicalScore * 0.07
+                );
+                
+                return Math.min(100, Math.max(0, predicted));
+            };
+
+            const prediction = calculatePrediction();
+
+            const generateInsights = () => {
+                const pros = [];
+                const cons = [];
+                const tips = [];
+
+                if (data.attendance_percent >= 80) {
+                    pros.push('Excellent attendance showing strong commitment');
+                } else if (data.attendance_percent < 60) {
+                    cons.push('Low attendance may impact learning continuity');
+                    tips.push('Set daily reminders and establish a consistent routine');
+                }
+
+                const avgScore = data.test_scores.reduce((sum, s) => sum + parseFloat(s.score_percent), 0) / data.test_scores.length;
+                if (avgScore >= 80) {
+                    pros.push('Strong academic performance in tests');
+                } else if (avgScore < 60) {
+                    cons.push('Test scores need improvement');
+                    tips.push('Create a study schedule and practice past papers regularly');
+                }
+
+                if (data.assignments_on_time_percent >= 80) {
+                    pros.push('Excellent time management with assignments');
+                } else {
+                    cons.push('Assignment submission needs improvement');
+                    tips.push('Use a planner to track deadlines and start assignments early');
+                }
+
+                if (data.events_description.length > 100) {
+                    pros.push('Active participation in extracurricular activities');
+                } else {
+                    tips.push('Consider joining clubs or events to develop well-rounded skills');
+                }
+
+                const answeredQuestions = data.logical_answers.filter(a => a.trim()).length;
+                if (answeredQuestions >= 8) {
+                    pros.push('Strong logical reasoning and problem-solving skills');
+                } else {
+                    tips.push('Practice more logical reasoning exercises to enhance critical thinking');
+                }
+
+                return { pros, cons, tips };
+            };
+
+            const insights = generateInsights();
+
+            const downloadAsJPG = async () => {
+                if (resultRef.current) {
+                    const canvas = await html2canvas(resultRef.current, {
+                        scale: 2,
+                        backgroundColor: '#0a1128',
+                        logging: false
+                    });
+                    const link = document.createElement('a');
+                    link.download = `eduvista-result-${Date.now()}.jpg`;
+                    link.href = canvas.toDataURL('image/jpeg', 0.95);
+                    link.click();
+                }
+            };
+
+            const handlePrint = () => {
+                window.print();
+            };
+
+            const submitFeedback = () => {
+                if (user) {
+                    const feedbacks = JSON.parse(localStorage.getItem('feedbacks') || '[]');
+                    feedbacks.push({
+                        user,
+                        feedback,
+                        timestamp: new Date().toISOString()
+                    });
+                    localStorage.setItem('feedbacks', JSON.stringify(feedbacks));
+                }
+                alert('Thank you for your feedback! 💛');
+                setShowFeedback(false);
+                setFeedback('');
+            };
+
+            const ProgressRing = ({ percent }) => {
+                const radius = 80;
+                const circumference = 2 * Math.PI * radius;
+                const offset = circumference - (percent / 100) * circumference;
+
+                return (
+                    <svg className="progress-ring w-48 h-48 md:w-64 md:h-64" viewBox="0 0 200 200">
+                        <circle
+                            className="text-gray-700"
+                            strokeWidth="15"
+                            stroke="currentColor"
+                            fill="transparent"
+                            r={radius}
+                            cx="100"
+                            cy="100"
+                        />
+                        <circle
+                            className="progress-ring-circle text-yellow-400"
+                            strokeWidth="15"
+                            strokeDasharray={circumference}
+                            strokeDashoffset={offset}
+                            strokeLinecap="round"
+                            stroke="currentColor"
+                            fill="transparent"
+                            r={radius}
+                            cx="100"
+                            cy="100"
+                        />
+                        <text
+                            x="100"
+                            y="100"
+                            className="text-4xl font-bold fill-white"
+                            textAnchor="middle"
+                            dominantBaseline="middle"
+                        >
+                            {Math.round(percent)}%
+                        </text>
+                    </svg>
+                );
+            };
+
+            return (
+                <div className="min-h-screen p-4 fade-in">
+                    <div className="max-w-6xl mx-auto">
+                        <button onClick={onBack} className="btn-outline-golden px-6 py-2 rounded-full mb-6 no-print">
+                            ← Back
+                        </button>
+
+                        <div ref={resultRef} className="glass-card rounded-3xl p-8 md:p-12">
+                            <h2 className="text-4xl font-bold text-white text-center mb-8">
+                                Your <span className="text-yellow-400">Performance Prediction</span>
+                            </h2>
+
+                            <div className="flex justify-center mb-8">
+                                <ProgressRing percent={prediction} />
+                            </div>
+
+                            <div className="grid md:grid-cols-3 gap-6 mb-8">
+                                <div className="bg-green-500 bg-opacity-20 border border-green-500 rounded-xl p-6">
+                                    <h3 className="text-xl font-bold text-green-400 mb-4">✅ Strengths</h3>
+                                    <ul className="space-y-2 text-gray-300">
+                                        {insights.pros.map((pro, i) => (
+                                            <li key={i}>• {pro}</li>
+                                        ))}
+                                    </ul>
+                                </div>
+
+                                <div className="bg-red-500 bg-opacity-20 border border-red-500 rounded-xl p-6">
+                                    <h3 className="text-xl font-bold text-red-400 mb-4">⚠️ Areas to Improve</h3>
+                                    <ul className="space-y-2 text-gray-300">
+                                        {insights.cons.length > 0 ? insights.cons.map((con, i) => (
+                                            <li key={i}>• {con}</li>
+                                        )) : <li>• Keep up the great work!</li>}
+                                    </ul>
+                                </div>
+
+                                <div className="bg-yellow-500 bg-opacity-20 border border-yellow-500 rounded-xl p-6">
+                                    <h3 className="text-xl font-bold text-yellow-400 mb-4">💡 Actionable Tips</h3>
+                                    <ul className="space-y-2 text-gray-300">
+                                        {insights.tips.map((tip, i) => (
+                                            <li key={i}>• {tip}</li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-wrap gap-4 justify-center no-print">
+                                <button onClick={downloadAsJPG} className="btn-golden px-6 py-3 rounded-lg">
+                                    📥 Download Report (JPG)
+                                </button>
+                                <button onClick={handlePrint} className="btn-outline-golden px-6 py-3 rounded-lg">
+                                    🖨️ Print Report
+                                </button>
+                                <button onClick={() => setShowFeedback(true)} className="btn-outline-golden px-6 py-3 rounded-lg">
+                                    💬 Give Feedback
+                                </button>
+                            </div>
+                        </div>
+
+                        {showSignInPrompt && (
+                            <div className="glass-card rounded-3xl p-8 mt-6 text-center no-print">
+                                <p className="text-white text-lg mb-4">
+                                    Sign in to compare these results with future attempts in 1 month! 📊
+                                </p>
+                                <div className="flex flex-wrap gap-4 justify-center">
+                                    <button onClick={onSignIn} className="btn-golden px-8 py-3 rounded-lg">
+                                        Sign In
+                                    </button>
+                                    <button 
+                                        onClick={() => setShowSignInPrompt(false)} 
+                                        className="btn-outline-golden px-8 py-3 rounded-lg"
+                                    >
+                                        No, thanks
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {!showSignInPrompt && !user && (
+                            <div className="text-center mt-8 text-2xl text-white">
+                                Thankyou… 🌙 See you later, take care. <span className="text-yellow-400">💛</span>
+                            </div>
+                        )}
+
+                        {showFeedback && (
+                            <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50">
+                                <div className="glass-card rounded-3xl p-8 max-w-2xl w-full">
+                                    <h3 className="text-2xl font-bold text-white mb-4">Share Your Feedback</h3>
+                                    <textarea
+                                        value={feedback}
+                                        onChange={(e) => setFeedback(e.target.value)}
+                                        className="w-full px-4 py-3 rounded-lg h-32 mb-4"
+                                        placeholder="Tell us about your experience..."
+                                    />
+                                    <div className="flex gap-4">
+                                        <button onClick={submitFeedback} className="btn-golden px-6 py-3 rounded-lg flex-1">
+                                            Submit
+                                        </button>
+                                        <button 
+                                            onClick={() => setShowFeedback(false)} 
+                                            className="btn-outline-golden px-6 py-3 rounded-lg"
+                                        >
+                                            Cancel
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // Main App Component
+        const App = () => {
+            const [view, setView] = useState('landing');
+            const [user, setUser] = useState(null);
+            const [formData, setFormData] = useState(null);
+
+            useEffect(() => {
+                generateStars();
+            }, []);
+
+            const handleLogin = (userid) => {
+                setUser(userid);
+                setView('dashboard');
+            };
+
+            const handleLogout = () => {
+                setUser(null);
+                setView('landing');
+            };
+
+            const handleFormSubmit = (data) => {
+                setFormData(data);
+                setView('results');
+            };
+
+            return (
+                <>
+                    {view === 'landing' && (
+                        <Landing 
+                            onStartGuest={() => setView('dashboard')}
+                            onSignIn={() => setView('login')}
+                        />
+                    )}
+                    {view === 'login' && (
+                        <Login 
+                            onLogin={handleLogin}
+                            onBack={() => setView('landing')}
+                        />
+                    )}
+                    {view === 'dashboard' && (
+                        <Dashboard 
+                            user={user}
+                            onNavigate={(page) => setView(page === 'home' ? 'dashboard' : page)}
+                            onLogout={handleLogout}
+                        />
+                    )}
+                    {view === 'about' && (
+                        <About onBack={() => setView('dashboard')} />
+                    )}
+                    {view === 'input' && (
+                        <PerformanceForm 
+                            user={user}
+                            onSubmit={handleFormSubmit}
+                            onBack={() => setView('dashboard')}
+                        />
+                    )}
+                    {view === 'results' && formData && (
+                        <Results 
+                            user={user}
+                            data={formData}
+                            onBack={() => setView('dashboard')}
+                            onSignIn={() => setView('login')}
+                        />
+                    )}
+                </>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
